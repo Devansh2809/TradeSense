@@ -14,7 +14,6 @@ A comprehensive database-driven stock management system designed to facilitate r
 - [Database Operations](#database-operations)
 - [Security](#security)
 - [Contributing](#contributing)
-- [References](#references)
 
 ## Overview
 
@@ -68,13 +67,13 @@ In the fast-paced domain of stock trading, investors require a reliable, secure,
 
 #### Backend
 - **Database**: MySQL 8.0
-- **Programming Language**: Python 3.x
-- **Database Connector**: mysql-connector-python
-- **Web Framework**: Flask (for API endpoints)
+- **Server-Side Language**: PHP 7.4+
+- **Database Extension**: MySQLi / PDO
 
 #### Frontend
-- **UI Framework**: Tkinter (Desktop Application)
-- **Styling**: Custom CSS-like configurations
+- **Markup**: HTML5
+- **Styling**: CSS3
+- **Client-Side Scripting**: JavaScript (vanilla)
 
 #### Database Features
 - **Stored Procedures**: Automated buy/sell operations
@@ -87,17 +86,18 @@ In the fast-paced domain of stock trading, investors require a reliable, secure,
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                     Client Layer                             │
-│                 (Tkinter Desktop UI)                         │
+│                  (HTML/CSS/JavaScript)                       │
 └──────────────────────┬──────────────────────────────────────┘
                        │
-                       │ User Actions
+                       │ HTTP Requests
                        ▼
 ┌─────────────────────────────────────────────────────────────┐
 │                 Application Layer                            │
-│              (Python Business Logic)                         │
+│                   (PHP Backend)                              │
 │  - User Authentication                                       │
 │  - Transaction Management                                    │
 │  - Portfolio Queries                                         │
+│  - Session Management                                        │
 └──────────────────────┬──────────────────────────────────────┘
                        │
                        │ SQL Queries/Procedures
@@ -199,9 +199,10 @@ Records all trading activities with complete audit trail.
 
 ### Prerequisites
 
-- Python 3.8 or higher
+- PHP 7.4 or higher
 - MySQL Server 8.0 or higher
-- pip package manager
+- Apache/Nginx web server (XAMPP, WAMP, or LAMP stack recommended)
+- Web browser (Chrome, Firefox, Safari, or Edge)
 
 ### Step 1: Clone the Repository
 
@@ -210,13 +211,35 @@ git clone https://github.com/Devansh2809/TradeSense.git
 cd TradeSense
 ```
 
-### Step 2: Install Dependencies
+### Step 2: Set Up Web Server
 
-```bash
-pip install mysql-connector-python
-```
+If you don't have a web server installed:
 
-### Step 3: Database Setup
+**Option 1: XAMPP (Recommended for beginners)**
+1. Download and install [XAMPP](https://www.apachefriends.org/)
+2. Start Apache and MySQL services from XAMPP Control Panel
+
+**Option 2: WAMP (Windows)**
+1. Download and install [WAMP](https://www.wampserver.com/)
+2. Start all services
+
+**Option 3: MAMP (macOS)**
+1. Download and install [MAMP](https://www.mamp.info/)
+2. Start servers
+
+**Option 4: Manual Setup**
+- Install Apache/Nginx separately
+- Install PHP and configure with your web server
+- Install MySQL separately
+
+### Step 3: Move Project to Web Root
+
+Copy the TradeSense folder to your web server's document root:
+- XAMPP: `C:\xampp\htdocs\TradeSense` (Windows) or `/opt/lampp/htdocs/TradeSense` (Linux)
+- WAMP: `C:\wamp64\www\TradeSense`
+- MAMP: `/Applications/MAMP/htdocs/TradeSense`
+
+### Step 4: Database Setup
 
 1. Start your MySQL server
 
@@ -317,37 +340,62 @@ INSERT INTO Stocks (StockSymbol, CompanyName, SectorID) VALUES
     ('JNJ', 'Johnson & Johnson', 3);
 ```
 
-### Step 4: Configure Database Connection
+### Step 5: Configure Database Connection
 
-Update the database connection details in your Python application:
+Create a `config.php` file in the project root (or update existing connection file) with your database credentials:
 
-```python
-db_config = {
-    'host': 'localhost',
-    'user': 'your_username',
-    'password': 'your_password',
-    'database': 'tradesense'
+```php
+<?php
+// Database configuration
+define('DB_HOST', 'localhost');
+define('DB_USER', 'root');
+define('DB_PASS', '');  // Your MySQL password
+define('DB_NAME', 'tradesense');
+
+// Create connection
+$conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+
+// Check connection
+if ($conn->connect_error) {
+    die("Connection failed: " . $conn->connect_error);
 }
+?>
 ```
 
-### Step 5: Run the Application
+### Step 6: Access the Application
 
-```bash
-python main.py
+1. Open your web browser
+2. Navigate to `http://localhost/TradeSense/login.html`
+3. Register a new account or login if you already have one
+
+## Project Structure
+
+```
+TradeSense/
+├── login.html              # User login page
+├── login.php              # Login authentication handler
+├── register.html          # User registration page
+├── register.php           # Registration handler
+├── Dashboard.php          # Main dashboard after login
+├── Top-stocks.php         # Stock listing and management
+├── config.php             # Database configuration (create this)
+├── css/                   # Stylesheets directory
+├── js/                    # JavaScript files directory
+└── README.md              # Project documentation
 ```
 
 ## Usage
 
 ### User Registration
 
-1. Launch the application
-2. Click on "Register" or "Sign Up"
-3. Enter username, email, and password
-   - Password must contain at least one number
-   - Password must contain at least one special character
-   - Email must be in valid format
-4. Select user role (if applicable)
-5. Submit registration
+1. Navigate to `http://localhost/TradeSense/register.html`
+2. Fill in the registration form:
+   - Username (must be unique)
+   - Email address (must be valid format)
+   - Password (must contain at least one number and one special character)
+   - Confirm password
+3. Click "Register" or "Sign Up"
+4. Upon successful registration, you'll be redirected to the login page
 
 ### Buying Stocks
 
@@ -402,107 +450,212 @@ The system will:
 
 ## API Documentation
 
-### User Operations
+### PHP Backend Endpoints
 
-#### Register User
-```python
-def register_user(username, email, password, role_id):
-    """
-    Registers a new user with validation.
-    
-    Args:
-        username (str): Unique username
-        email (str): Valid email address
-        password (str): Password (must meet requirements)
-        role_id (int): Reference to UserRoles table
-    
-    Returns:
-        bool: True if successful, False otherwise
-    
-    Raises:
-        ValueError: If validation fails
-    """
+The application uses PHP scripts to handle server-side operations. Below are the main endpoints:
+
+#### User Authentication
+
+**login.php**
+- **Method**: POST
+- **Parameters**: 
+  - `email` (string): User's email
+  - `password` (string): User's password
+- **Returns**: Redirects to Dashboard.php on success, error message on failure
+- **Session**: Creates session variables for authenticated user
+
+**register.php**
+- **Method**: POST
+- **Parameters**:
+  - `username` (string): Unique username
+  - `email` (string): Valid email address
+  - `password` (string): Password meeting requirements
+- **Validation**:
+  - Email format validation
+  - Password strength validation (via database trigger)
+  - Duplicate username/email check
+- **Returns**: Success redirect or error message
+
+### Database Operations in PHP
+
+#### User Registration Example
+
+```php
+<?php
+// Example registration handler
+$username = $_POST['username'];
+$email = $_POST['email'];
+$password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+$role_id = 2; // Default to Trader role
+
+$sql = "INSERT INTO Users (Username, Email, Password, RoleID) 
+        VALUES (?, ?, ?, ?)";
+        
+$stmt = $conn->prepare($sql);
+$stmt->bind_param("sssi", $username, $email, $password, $role_id);
+
+if ($stmt->execute()) {
+    // Registration successful
+    header("Location: login.html");
+} else {
+    // Handle error
+    echo "Error: " . $stmt->error;
+}
+?>
 ```
 
-#### Authenticate User
-```python
-def authenticate_user(email, password):
-    """
-    Authenticates user credentials.
-    
-    Args:
-        email (str): User's email
-        password (str): User's password
-    
-    Returns:
-        tuple: (user_id, username) if successful, None otherwise
-    """
+#### User Authentication Example
+
+```php
+<?php
+session_start();
+
+$email = $_POST['email'];
+$password = $_POST['password'];
+
+$sql = "SELECT UserID, Username, Password FROM Users WHERE Email = ?";
+$stmt = $conn->prepare($sql);
+$stmt->bind_param("s", $email);
+$stmt->execute();
+$result = $stmt->get_result();
+
+if ($row = $result->fetch_assoc()) {
+    if (password_verify($password, $row['Password'])) {
+        $_SESSION['user_id'] = $row['UserID'];
+        $_SESSION['username'] = $row['Username'];
+        header("Location: Dashboard.php");
+    } else {
+        echo "Invalid credentials";
+    }
+}
+?>
 ```
 
 ### Stock Operations
 
 #### Get Available Stocks
-```python
-def get_available_stocks():
-    """
-    Retrieves all available stocks.
+
+```php
+<?php
+function getAvailableStocks($conn) {
+    $sql = "SELECT StockSymbol, CompanyName, s.SectorName 
+            FROM Stocks st
+            LEFT JOIN StockSectors s ON st.SectorID = s.SectorID
+            ORDER BY CompanyName";
     
-    Returns:
-        list: List of tuples (stock_symbol, company_name)
-    """
+    $result = $conn->query($sql);
+    $stocks = array();
+    
+    while ($row = $result->fetch_assoc()) {
+        $stocks[] = $row;
+    }
+    
+    return $stocks;
+}
+?>
 ```
 
-#### Buy Stock
-```python
-def buy_stock(user_id, stock_symbol, quantity, price):
-    """
-    Executes a stock purchase using stored procedure.
+#### Buy Stock (Using Stored Procedure)
+
+```php
+<?php
+function buyStock($conn, $user_id, $stock_symbol, $quantity, $price) {
+    $sql = "CALL BuyStock(?, ?, ?, ?)";
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("isid", $user_id, $stock_symbol, $quantity, $price);
     
-    Args:
-        user_id (int): User's ID
-        stock_symbol (str): Stock to purchase
-        quantity (int): Number of shares
-        price (decimal): Price per share
-    
-    Returns:
-        bool: True if successful
-    """
+    if ($stmt->execute()) {
+        return true;
+    } else {
+        return false;
+    }
+}
+?>
 ```
 
 #### Sell Stock
-```python
-def sell_stock(user_id, stock_symbol, quantity, price):
-    """
-    Executes a stock sale with validation.
+
+```php
+<?php
+function sellStock($conn, $user_id, $stock_symbol, $quantity, $price) {
+    // Get SELL transaction type ID
+    $type_sql = "SELECT TransactionTypeID FROM TransactionTypes WHERE TypeName = 'SELL'";
+    $type_result = $conn->query($type_sql);
+    $type_row = $type_result->fetch_assoc();
+    $sell_type_id = $type_row['TransactionTypeID'];
     
-    Args:
-        user_id (int): User's ID
-        stock_symbol (str): Stock to sell
-        quantity (int): Number of shares
-        price (decimal): Price per share
+    // Insert transaction (triggers will handle validation and portfolio update)
+    $sql = "INSERT INTO Transactions 
+            (UserID, StockSymbol, Quantity, TransactionTypeID, TransactionPrice, Status) 
+            VALUES (?, ?, ?, ?, ?, 'Completed')";
     
-    Returns:
-        bool: True if successful
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("isiid", $user_id, $stock_symbol, $quantity, $sell_type_id, $price);
     
-    Raises:
-        ValueError: If insufficient shares owned
-    """
+    if ($stmt->execute()) {
+        return true;
+    } else {
+        return "Error: " . $stmt->error;
+    }
+}
+?>
 ```
 
 ### Portfolio Operations
 
 #### Get User Portfolio
-```python
-def get_user_portfolio(user_id):
-    """
-    Retrieves user's current portfolio using PortfolioView.
+
+```php
+<?php
+function getUserPortfolio($conn, $user_id) {
+    $sql = "SELECT StockSymbol, CompanyName, Quantity, 
+                   PurchasePrice, TotalInvestment
+            FROM PortfolioView
+            WHERE UserID = ?
+            ORDER BY TotalInvestment DESC";
     
-    Args:
-        user_id (int): User's ID
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("i", $user_id);
+    $stmt->execute();
+    $result = $stmt->get_result();
     
-    Returns:
-        list: List of portfolio items with calculated values
-    """
+    $portfolio = array();
+    while ($row = $result->fetch_assoc()) {
+        $portfolio[] = $row;
+    }
+    
+    return $portfolio;
+}
+?>
+```
+
+#### Get Transaction History
+
+```php
+<?php
+function getTransactionHistory($conn, $user_id) {
+    $sql = "SELECT t.TransactionID, t.StockSymbol, s.CompanyName,
+                   t.Quantity, tt.TypeName, t.TransactionPrice,
+                   t.TransactionFee, t.Status, t.Date
+            FROM Transactions t
+            JOIN Stocks s ON t.StockSymbol = s.StockSymbol
+            JOIN TransactionTypes tt ON t.TransactionTypeID = tt.TransactionTypeID
+            WHERE t.UserID = ?
+            ORDER BY t.Date DESC";
+    
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("i", $user_id);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    
+    $transactions = array();
+    while ($row = $result->fetch_assoc()) {
+        $transactions[] = $row;
+    }
+    
+    return $transactions;
+}
+?>
 ```
 
 ## Database Operations
@@ -677,25 +830,31 @@ This view provides:
 
 ### Password Security
 
-- Passwords are stored using hashing algorithms (implementation in application layer)
+- Passwords are hashed using PHP's `password_hash()` function with PASSWORD_DEFAULT algorithm (bcrypt)
+- Password verification using `password_verify()` for secure authentication
 - Minimum password requirements enforced at database level:
   - Must contain at least one numeric character
   - Must contain at least one special character
-- Password validation occurs before insertion via trigger
+- Password validation occurs before insertion via database trigger
+- Never store plain-text passwords
 
 ### Input Validation
 
-- Email format validation using regular expressions
-- SQL injection prevention through parameterized queries
+- Email format validation using regular expressions (both client-side and database trigger)
+- SQL injection prevention through prepared statements with parameterized queries
+- XSS prevention through proper output escaping
 - Type checking for all numeric inputs
 - Range validation for quantities and prices
+- CSRF protection through session tokens (recommended implementation)
 
 ### Access Control
 
+- Session-based authentication using PHP sessions
 - Role-based access control through UserRoles table
 - Foreign key constraints prevent unauthorized data access
 - Cascade delete ensures data cleanup for removed users
 - Restrict delete on reference tables prevents accidental data loss
+- Session timeout for security (recommended: 30 minutes of inactivity)
 
 ### Transaction Integrity
 
@@ -717,11 +876,13 @@ Contributions are welcome. Please follow these guidelines:
 
 ### Code Standards
 
-- Follow PEP 8 for Python code
+- Follow PSR-12 coding standards for PHP
 - Use meaningful variable and function names
 - Comment complex database queries
 - Document all stored procedures and triggers
-- Maintain consistent indentation in SQL code
+- Maintain consistent indentation in SQL and PHP code
+- Use prepared statements for all database queries
+- Implement proper error handling and logging
 
 
 ## License
